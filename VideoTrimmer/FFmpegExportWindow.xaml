@@ -1,0 +1,382 @@
+﻿<Window x:Class="VideoTrimmer.FFmpegExportWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Export Video" 
+        Height="750" 
+        Width="900"
+        MinHeight="600"
+        MinWidth="700"
+        Background="#1a1a1a" 
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="CanResize">
+
+    <Window.Resources>
+        <!-- Modern Button Style -->
+        <Style x:Key="ModernButton" TargetType="{x:Type Button}">
+            <Setter Property="Background" Value="#2d2d30"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="20,10"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="5,0"/>
+            <Setter Property="MinWidth" Value="100"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border Background="{TemplateBinding Background}" 
+                                CornerRadius="6" 
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#3e3e42"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#007acc"/>
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.5"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Primary Button -->
+        <Style x:Key="PrimaryButton" TargetType="{x:Type Button}" BasedOn="{StaticResource ModernButton}">
+            <Setter Property="Background" Value="#0e7a0d"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#10a410"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Cancel Button -->
+        <Style x:Key="CancelButton" TargetType="{x:Type Button}" BasedOn="{StaticResource ModernButton}">
+            <Setter Property="Background" Value="#c42b1c"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#e81123"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Modern GroupBox Style -->
+        <Style TargetType="{x:Type GroupBox}">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="#3e3e42"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Margin" Value="0,0,0,15"/>
+            <Setter Property="Padding" Value="10"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type GroupBox}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Border Grid.Row="0" 
+                                    Background="#252526" 
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="1,1,1,0"
+                                    CornerRadius="6,6,0,0"
+                                    Padding="10,8">
+                                <ContentPresenter ContentSource="Header" 
+                                                TextBlock.FontWeight="SemiBold"
+                                                TextBlock.FontSize="14"/>
+                            </Border>
+                            <Border Grid.Row="1" 
+                                    Background="#2d2d30"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="1,0,1,1"
+                                    CornerRadius="0,0,6,6"
+                                    Padding="{TemplateBinding Padding}">
+                                <ContentPresenter/>
+                            </Border>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- TextBox Style -->
+        <Style TargetType="{x:Type TextBox}">
+            <Setter Property="Background" Value="#1e1e1e"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="#3e3e42"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+
+        <!-- ComboBox Style -->
+        <Style TargetType="{x:Type ComboBox}">
+            <Setter Property="Background" Value="#1e1e1e"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="#3e3e42"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+
+        <!-- CheckBox Style -->
+        <Style TargetType="{x:Type CheckBox}">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+
+        <!-- TextBlock Style -->
+        <Style TargetType="{x:Type TextBlock}">
+            <Setter Property="Foreground" Value="#cccccc"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Margin" Value="0,0,10,0"/>
+        </Style>
+
+        <!-- Slider Style -->
+        <Style TargetType="{x:Type Slider}">
+            <Setter Property="Foreground" Value="#007acc"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Main Content -->
+        <ScrollViewer Grid.Row="0" 
+                     VerticalScrollBarVisibility="Auto"
+                     Padding="20">
+            <StackPanel>
+                <!-- Segments Info -->
+                <GroupBox Header="📋 Export Information">
+                    <StackPanel>
+                        <TextBlock>
+                            <Run Text="Video: " FontWeight="SemiBold"/>
+                            <Run x:Name="VideoNameText" Text="No video loaded"/>
+                        </TextBlock>
+                        <TextBlock Margin="0,5,0,0">
+                            <Run Text="Segments to export: " FontWeight="SemiBold"/>
+                            <Run x:Name="SegmentCountText" Text="0"/>
+                        </TextBlock>
+                    </StackPanel>
+                </GroupBox>
+
+                <!-- Output Settings -->
+                <GroupBox Header="📁 Output Settings">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="120"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" 
+                                  Text="Output Folder:" 
+                                  VerticalAlignment="Center"/>
+                        <TextBox Grid.Row="0" Grid.Column="1" 
+                                x:Name="OutputFolderTextBox"
+                                IsReadOnly="True"
+                                Margin="0,5,10,5"/>
+                        <Button Grid.Row="0" Grid.Column="2" 
+                               Content="Browse..." 
+                               Style="{StaticResource ModernButton}"
+                               Click="BrowseFolder_Click"
+                               Margin="0,5,0,5"/>
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" 
+                                  Text="Base File Name:" 
+                                  VerticalAlignment="Center"
+                                  Margin="0,5,10,5"/>
+                        <TextBox Grid.Row="1" Grid.Column="1" 
+                                x:Name="BaseFileNameTextBox"
+                                Grid.ColumnSpan="2"
+                                Margin="0,5,0,5"/>
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" 
+                                  Text="Preview:" 
+                                  VerticalAlignment="Top"
+                                  Margin="0,10,10,5"/>
+                        <TextBlock Grid.Row="2" Grid.Column="1" 
+                                  x:Name="OutputPreviewText"
+                                  Grid.ColumnSpan="2"
+                                  TextWrapping="Wrap"
+                                  Foreground="#999999"
+                                  FontStyle="Italic"
+                                  Margin="0,10,0,5"/>
+                    </Grid>
+                </GroupBox>
+
+                <!-- Video Codec Settings -->
+                <GroupBox Header="🎬 Video Codec Settings">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="120"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" 
+                                  Text="Video Codec:" 
+                                  VerticalAlignment="Center"/>
+                        <ComboBox Grid.Row="0" Grid.Column="1" 
+                                 x:Name="VideoCodecComboBox"
+                                 SelectionChanged="VideoCodecComboBox_SelectionChanged"
+                                 Margin="0,5"/>
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" 
+                                  Text="Quality Preset:" 
+                                  VerticalAlignment="Center"/>
+                        <ComboBox Grid.Row="1" Grid.Column="1" 
+                                 x:Name="PresetComboBox"
+                                 Margin="0,5"/>
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" 
+                                  Text="CRF Quality:" 
+                                  VerticalAlignment="Center"/>
+                        <StackPanel Grid.Row="2" Grid.Column="1" 
+                                   Orientation="Horizontal"
+                                   Margin="0,5">
+                            <Slider x:Name="CrfSlider" 
+                                   Minimum="0" 
+                                   Maximum="51" 
+                                   Value="23"
+                                   Width="300"
+                                   TickFrequency="1"
+                                   IsSnapToTickEnabled="True"
+                                   ValueChanged="CrfSlider_ValueChanged"/>
+                            <TextBlock x:Name="CrfValueText" 
+                                      Text="23 (Recommended)"
+                                      Margin="15,0,0,0"
+                                      VerticalAlignment="Center"
+                                      MinWidth="150"/>
+                        </StackPanel>
+                    </Grid>
+                </GroupBox>
+
+                <!-- Audio Settings -->
+                <GroupBox Header="🔊 Audio Settings">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="120"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" 
+                                  Text="Audio Codec:" 
+                                  VerticalAlignment="Center"/>
+                        <ComboBox Grid.Row="0" Grid.Column="1" 
+                                 x:Name="AudioCodecComboBox"
+                                 Margin="0,5"/>
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" 
+                                  Text="Audio Bitrate:" 
+                                  VerticalAlignment="Center"/>
+                        <StackPanel Grid.Row="1" Grid.Column="1" 
+                                   Orientation="Horizontal"
+                                   Margin="0,5">
+                            <Slider x:Name="AudioBitrateSlider" 
+                                   Minimum="64" 
+                                   Maximum="320" 
+                                   Value="192"
+                                   Width="300"
+                                   TickFrequency="32"
+                                   IsSnapToTickEnabled="True"
+                                   ValueChanged="AudioBitrateSlider_ValueChanged"/>
+                            <TextBlock x:Name="AudioBitrateText" 
+                                      Text="192 kbps"
+                                      Margin="15,0,0,0"
+                                      VerticalAlignment="Center"
+                                      MinWidth="80"/>
+                        </StackPanel>
+                    </Grid>
+                </GroupBox>
+
+                <!-- Advanced Options -->
+                <GroupBox Header="⚙️ Advanced Options">
+                    <StackPanel>
+                        <CheckBox x:Name="TwoPassCheckBox" 
+                                 Content="Use two-pass encoding (better quality, slower)"
+                                 Margin="0,5"/>
+                        <CheckBox x:Name="HardwareAccelCheckBox" 
+                                 Content="Use hardware acceleration (if available)"
+                                 Margin="0,5"/>
+
+                        <TextBlock Text="Additional FFmpeg Arguments:" 
+                                  Margin="0,10,0,5"/>
+                        <TextBox x:Name="AdditionalArgsTextBox"
+                                MinHeight="60"
+                                TextWrapping="Wrap"
+                                AcceptsReturn="True"
+                                VerticalScrollBarVisibility="Auto"/>
+                    </StackPanel>
+                </GroupBox>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Bottom Action Bar -->
+        <Border Grid.Row="1" 
+                Background="#252526" 
+                BorderBrush="#3e3e42" 
+                BorderThickness="0,1,0,0"
+                Padding="20,15">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Status Section -->
+                <StackPanel Grid.Column="0" 
+                           Orientation="Vertical"
+                           VerticalAlignment="Center">
+                    <ProgressBar x:Name="ExportProgressBar" 
+                                Height="8" 
+                                Minimum="0" 
+                                Maximum="100"
+                                Value="0"
+                                Visibility="Collapsed"
+                                Margin="0,0,20,8"/>
+                    <TextBlock x:Name="StatusText" 
+                              Text="Ready to export" 
+                              Foreground="#cccccc"
+                              FontSize="13"/>
+                </StackPanel>
+
+                <!-- Action Buttons -->
+                <StackPanel Grid.Column="1" 
+                           Orientation="Horizontal"
+                           HorizontalAlignment="Right">
+                    <Button x:Name="ExportButton"
+                           Content="🚀 Export" 
+                           Style="{StaticResource PrimaryButton}"
+                           Click="Export_Click"
+                           MinWidth="120"/>
+                    <Button Content="Cancel" 
+                           Style="{StaticResource CancelButton}"
+                           Click="Cancel_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
